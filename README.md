@@ -1,8 +1,10 @@
-# bpmn-assistant · BA Zone
+# BPMN Process Modeler · BA Zone
 
-Skill này giúp BA vẽ sơ đồ quy trình BPMN 2.0 bằng cách mô tả nghiệp vụ bằng lời. Claude hỏi lại những chỗ còn mơ hồ, chốt pool và lane với bạn, cho xem trước sơ đồ, rồi mới xuất file.
+Skill `bpmn-assistant` giúp BA vẽ sơ đồ quy trình BPMN 2.0 bằng cách mô tả nghiệp vụ bằng lời. Claude hỏi lại những chỗ còn mơ hồ, chốt pool và lane với bạn, cho xem trước sơ đồ, rồi mới xuất file.
 
 > Phát triển bởi **Phúc NT** · [BA Zone](https://bazone.vn), cộng đồng Business Analyst & Product Owner Việt Nam.
+
+![Sơ đồ quy trình xin nghỉ phép và kết quả kiểm tra chuẩn OMG](docs/preview.png)
 
 ## Bạn nhận được gì
 
@@ -22,7 +24,7 @@ Skill cần Python 3.8 trở lên. Việc sinh sơ đồ không cần thư việ
 **Claude Code:**
 
 ```bash
-git clone https://github.com/phucnt-bazone-vietnam/bpmn-assistant ~/.claude/skills/bpmn-assistant
+git clone https://github.com/phucnt-bazone-vietnam/bpmn-process-modeler ~/.claude/skills/bpmn-assistant
 ```
 
 **Claude.ai:** tải file [`dist/bpmn-assistant.skill`](dist/bpmn-assistant.skill), rồi upload ở phần quản lý Skills trong Settings.
@@ -69,12 +71,13 @@ Trang HTML cần mạng để tải thư viện hiển thị bpmn-js. Kết qu�
 ## Cấu trúc thư mục
 
 ```
-bpmn-assistant/
+bpmn-process-modeler/
 ├── SKILL.md                  # quy trình làm việc của skill
 ├── scripts/build_bpmn.py     # sinh .bpmn / .drawio / .svg
 ├── scripts/review_bpmn.py    # kiểm tra chuẩn OMG, sinh trang HTML
 ├── references/               # nguyên tắc mô hình hóa và cấu trúc JSON
 ├── examples/                 # file JSON mẫu
+├── docs/                     # ảnh minh họa
 └── dist/                     # gói .skill để upload
 ```
 
