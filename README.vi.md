@@ -15,6 +15,34 @@ Skill `bpmn-assistant` giúp BA vẽ sơ đồ quy trình BPMN 2.0 bằng cách 
 
 *Ví dụ: giai đoạn Offer và Onboarding của một quy trình tuyển dụng, được vẽ lại thành sơ đồ riêng. Bố cục đã được chỉnh thêm sau khi vẽ nháp, nên bản đầu tiên skill xuất ra sẽ đơn giản hơn. [Xem toàn bộ sơ đồ](docs/sample-recruitment-full.png).*
 
+## Skill này làm được gì?
+
+**Bạn viết nghiệp vụ bằng lời, skill giúp bạn vẽ thành sơ đồ BPMN.**
+
+Bạn cứ viết bình thường như đang nhắn cho đồng nghiệp: ai làm việc gì, chỗ nào phải quyết định, khi nào thì xong. Không cần nhớ hết ký hiệu BPMN mới bắt đầu được.
+
+Đọc xong, skill sẽ hỏi lại những chỗ chưa rõ, chẳng hạn đơn bị từ chối thì làm gì tiếp, hay bước này do bộ phận nào phụ trách. Sau đó hai bên thống nhất các vai trò tham gia, bạn xem trước sơ đồ, thấy ổn thì mới xuất file.
+
+File xuất ra vẫn sửa được. Bạn mở `.bpmn` bằng Camunda Modeler, mở `.drawio` bằng draw.io, hoặc lấy ảnh `.svg` chèn vào tài liệu. Riêng file `.bpmn` còn được kiểm tra theo cấu trúc chuẩn OMG và các luật mô hình hóa thường gặp.
+
+Có một điều mình thấy hữu ích là mấy câu skill hỏi lại thường trúng vào chỗ nghiệp vụ còn thiếu. Bạn có thể mang luôn những câu đó đi hỏi stakeholder.
+
+**Bạn thử với câu này xem:**
+
+> Vẽ quy trình xin nghỉ phép: nhân viên gửi đơn, quản lý duyệt. Nếu được duyệt thì nhân sự cập nhật số ngày phép, nếu không thì báo lại cho nhân viên.
+
+Sơ đồ đầu tiên chỉ là bản nháp. Bạn vẫn nên ngồi rà lại với người đang làm quy trình đó.
+
+## Skill này dành cho ai?
+
+- **Business Analyst:** bạn vừa phỏng vấn stakeholder xong, ghi chú còn lộn xộn. Skill giúp bạn có bản nháp để mang đi xác nhận lại.
+- **Product Owner, Product Manager:** trước khi viết user story, bạn cần nhìn ra cả luồng nghiệp vụ, ai tham gia và chỗ nào dễ sót ngoại lệ.
+- **Trưởng bộ phận, người vận hành quy trình:** bạn hiểu công việc rất rõ nhưng không rành BPMN. Bạn chỉ cần viết ra cách mọi người đang làm.
+- **Tester, QA:** sơ đồ cho thấy các nhánh rẽ, từ đó bạn dễ liệt kê tình huống cần kiểm thử.
+- **Người mới học BA:** bạn thử mô tả một quy trình quen thuộc, rồi xem nó được thể hiện bằng ký hiệu BPMN ra sao. Nhớ đối chiếu lại, vì skill vẫn có lúc chọn sai ký hiệu.
+
+Nói chung, nếu công việc của bạn cần trả lời câu hỏi "ai làm gì, rồi chuyện gì xảy ra tiếp theo" thì bạn có thể dùng thử.
+
 ## Bắt đầu trong 3 phút
 
 1. Cài skill theo hướng dẫn bên dưới.

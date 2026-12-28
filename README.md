@@ -17,6 +17,34 @@ An agent skill (`bpmn-assistant`) that turns a plain-language description of a b
 
 *Sample: the offer and onboarding stages of a recruitment process, redrawn as a standalone diagram. The layout was refined by hand after drafting, so the first output of the skill will look simpler. [View the full diagram](docs/sample-recruitment-full.png).*
 
+## What does this skill do?
+
+**You describe the business process in words, and the skill helps you draw it in BPMN.**
+
+Write it the way you would message a colleague: who does what, where a decision is made and when the work is done. You do not need to know every BPMN symbol to get started.
+
+The skill then asks about anything unclear, such as what happens after a rejection or which team owns a step. You agree on the roles involved, check a preview, and export the files once it looks right.
+
+The files stay editable. Open `.bpmn` in Camunda Modeler, open `.drawio` in draw.io, or drop the `.svg` image into a document. The `.bpmn` file is also checked against the OMG structure and common modeling rules.
+
+The follow-up questions often point at gaps in the requirements, so you can take them straight to your stakeholders.
+
+**Try this one:**
+
+> Draw a leave request process: an employee submits a request and a manager reviews it. If approved, HR updates the leave balance; if not, the employee is told.
+
+The first diagram is a draft. Review it with the people who actually run the process.
+
+## Who is it for?
+
+- **Business Analysts:** you have just interviewed stakeholders and your notes are messy. Get a draft you can take back for confirmation.
+- **Product Owners and Product Managers:** see the whole flow, who is involved and which exceptions are easy to miss before you write user stories.
+- **Team leads and process owners:** you know the work well but not BPMN. Just write down how people do it today.
+- **Testers and QA:** the branches in the diagram help you list the scenarios to test.
+- **People learning business analysis:** describe a familiar process and see how it looks in BPMN. Double-check it, because the skill can pick the wrong element.
+
+If your work involves asking "who does what, and what happens next?", give it a try.
+
 ## Start here (3 minutes)
 
 1. Install the skill (see below).
