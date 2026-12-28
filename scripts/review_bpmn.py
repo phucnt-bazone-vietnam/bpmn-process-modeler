@@ -21,6 +21,9 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 M = "{http://www.omg.org/spec/BPMN/20100524/MODEL}"
+DI = "{http://www.omg.org/spec/BPMN/20100524/DI}"
+DC = "{http://www.omg.org/spec/DD/20100524/DC}"
+WP = "{http://www.omg.org/spec/DD/20100524/DI}"
 XSD_JAR = ("https://repo1.maven.org/maven2/org/camunda/bpm/model/camunda-bpmn-model/"
            "7.21.0/camunda-bpmn-model-7.21.0.jar")
 XSD_FILES = ["BPMN20.xsd", "Semantic.xsd", "BPMNDI.xsd", "DI.xsd", "DC.xsd"]
@@ -156,6 +159,71 @@ def check_rules(root):
     return findings
 
 
+def check_layout(root):
+    """Đo trên tọa độ DI: nhãn đè ký hiệu/đường nối, đường xuyên ký hiệu, đường chạy đè nhau."""
+    by_id = {e.get("id"): e for e in root.iter() if e.get("id")}
+
+    def bounds(e):
+        b = e.find(f"{DC}Bounds")
+        x, y, w, h = (float(b.get(k)) for k in ("x", "y", "width", "height"))
+        return (x, y, x + w, y + h)
+
+    def hit(a, b):
+        return a[0] < b[2] and a[2] > b[0] and a[1] < b[3] and a[3] > b[1]
+
+    def title(i):
+        e = by_id.get(i)
+        return (e.get("name") if e is not None else None) or i
+
+    nodes, edges, labels = {}, {}, {}
+    for s in root.iter(f"{DI}BPMNShape"):
+        i = s.get("bpmnElement")
+        if i in by_id and tag(by_id[i]) in ACTIVITIES | GATEWAYS | EVENTS:
+            nodes[i] = bounds(s)
+    for s in list(root.iter(f"{DI}BPMNShape")) + list(root.iter(f"{DI}BPMNEdge")):
+        lab = s.find(f"{DI}BPMNLabel")
+        if lab is not None and lab.find(f"{DC}Bounds") is not None:
+            labels[s.get("bpmnElement")] = bounds(lab)
+    for e in root.iter(f"{DI}BPMNEdge"):
+        pts = [(float(p.get("x")), float(p.get("y"))) for p in e.findall(f"{WP}waypoint")]
+        edges[e.get("bpmnElement")] = [
+            (min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1]))
+            for a, b in zip(pts, pts[1:])]
+    out = []
+
+    def add(element, message):
+        out.append({"level": "warning", "id": element, "name": title(element), "message": message})
+
+    for i, box in labels.items():
+        if any(hit(box, n) for n in nodes.values()):
+            add(i, "Nhãn đè lên ký hiệu.")
+        if any(hit(box, s) for segs in edges.values() for s in segs):
+            add(i, "Nhãn đè lên đường nối.")
+        if any(j != i and hit(box, o) for j, o in labels.items()):
+            add(i, "Nhãn đè lên nhãn khác.")
+    ends = {i: {by_id[i].get("sourceRef"), by_id[i].get("targetRef")} for i in edges if i in by_id}
+    for i, segs in edges.items():
+        for n, b in nodes.items():
+            inner = (b[0] + 2, b[1] + 2, b[2] - 2, b[3] - 2)
+            boundary = tag(by_id[n]) == "boundaryEvent" or any(
+                by_id[x].get("attachedToRef") == n for x in ends.get(i, ()) if x in by_id)
+            if n not in ends.get(i, ()) and not boundary and any(hit(s, inner) for s in segs):
+                add(i, f"Đường nối đi xuyên qua '{title(n)}'.")
+    keys = list(edges)
+    for k, i in enumerate(keys):
+        for j in keys[k + 1:]:
+            if ends.get(i, set()) & ends.get(j, set()):
+                continue
+            for a in edges[i]:
+                for b in edges[j]:
+                    flat = a[1] == a[3] and b[1] == b[3] and abs(a[1] - b[1]) < 4
+                    tall = a[0] == a[2] and b[0] == b[2] and abs(a[0] - b[0]) < 4
+                    if (flat and min(a[2], b[2]) - max(a[0], b[0]) > 10) or (
+                            tall and min(a[3], b[3]) - max(a[1], b[1]) > 10):
+                        add(i, f"Đường nối chạy đè lên đường '{title(j)}'.")
+    return [f for n, f in enumerate(out) if f not in out[:n]]
+
+
 def fetch_xsd():
     folder = os.path.join(os.path.expanduser("~"), ".cache", "bpmn-assistant", "xsd")
     if not all(os.path.exists(os.path.join(folder, f)) for f in XSD_FILES):
@@ -206,6 +274,7 @@ button{padding:6px 12px;margin:10px 6px 0 0;cursor:pointer} small{color:#666}
 <h2>1. Cấu trúc XML (XSD của OMG)</h2><div id="xsd"></div>
 <h2>2. Luật mô hình BPMN 2.0</h2><div id="rules"></div>
 <h2>3. Trình đọc bpmn.io</h2><div id="import">Đang tải...</div>
+<h2>4. Bố cục (không thuộc chuẩn OMG)</h2><div id="layout"></div>
 <p><small>Trang này kiểm XSD và một tập luật mô hình thường gặp, không phải chứng nhận đầy đủ của OMG.
 Sơ đồ đúng chuẩn vẫn có thể sai nghiệp vụ, nên bạn cần tự rà lại nội dung.</small></p>
 </aside>
@@ -240,6 +309,8 @@ else list($("xsd"), D.xsdErrors.map(t => ({text: t})));
 if (!D.findings.length) $("rules").textContent = "Không phát hiện lỗi.";
 else list($("rules"), D.findings.map(f => ({id: f.id,
   text: (f.level === "error" ? "Lỗi" : "Góp ý") + " · " + (f.name || f.id) + ": " + f.message})));
+if (!D.layout.length) $("layout").textContent = "Không có nhãn hay đường nối bị đè.";
+else list($("layout"), D.layout.map(f => ({id: f.id, text: (f.name || f.id) + ": " + f.message})));
 $("download").onclick = () => {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([D.xml], {type: "application/xml"}));
@@ -282,13 +353,14 @@ def main():
             print(f"Cannot download XSD: {err}", file=sys.stderr)
     status, xsd_errors = check_xsd(args.bpmn, folder)
     findings = check_rules(root)
-    data = {"file": os.path.basename(args.bpmn), "xml": xml, "findings": findings,
+    layout = check_layout(root)
+    data = {"layout": layout, "file": os.path.basename(args.bpmn), "xml": xml, "findings": findings,
             "xsd": status, "xsdErrors": xsd_errors}
     payload = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
     with open(args.out, "w", encoding="utf-8") as f:
         f.write(PAGE.replace("/*DATA*/null", payload))
     errors = sum(x["level"] == "error" for x in findings)
-    print(f"Wrote {args.out} | xsd={status} errors={errors} warnings={len(findings) - errors}")
+    print(f"Wrote {args.out} | xsd={status} errors={errors} warnings={len(findings) - errors} layout={len(layout)}")
 
 
 if __name__ == "__main__":

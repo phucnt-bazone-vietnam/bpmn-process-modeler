@@ -112,6 +112,9 @@ https://demo.bpmn.io hoặc Camunda Modeler, và mở `.drawio` bằng draw.io.
 - **Sequence flow** chỉ trong một pool; **message flow** mới được cắt ngang pool.
 - Split gateway ghép với join gateway **cùng loại** (đối xứng).
 - Tách pool khi các bên chạy process riêng hoặc khác tần suất.
+- **Text không được đè lên ký hiệu.** Đường nối hạn chế đè lên nhau và không đi
+  xuyên qua ký hiệu. Sau khi sinh file, nếu `review_bpmn.py` báo `layout` lớn hơn 0
+  thì đổi thứ tự node hoặc lane rồi sinh lại; nếu vẫn còn, báo cho người dùng biết.
 - Tránh flow cắt nhau; task cùng kích thước.
 Chi tiết ở `references/modeling-guide.md`.
 

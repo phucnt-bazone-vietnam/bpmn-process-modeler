@@ -14,6 +14,7 @@ Hợp đồng JSON nằm ở references/spec-schema.md.
 (c) 2026 Phúc NT · BA Zone. MIT License.
 """
 import argparse
+import heapq
 import html
 import json
 import re
@@ -26,6 +27,7 @@ HEADER = 30                        # dải nhãn của pool / lane
 MARGIN = 80                        # từ dải nhãn tới tâm node đầu tiên
 GAP_POOLS = 60
 BLACK_BOX_T = 70
+STUB = 20                          # đoạn thẳng tối thiểu khi ra/vào một ký hiệu
 ORIGIN = 40
 
 TASK_TYPES = {
@@ -127,6 +129,47 @@ def validate(spec):
         raise SpecError("\n".join(errors))
 
 
+def label_size(text):
+    lines = wrap(text, 14)
+    return min(90, max(len(l) for l in lines) * 6 + 6), 14 * len(lines)
+
+
+def area(a, b):
+    return max(0, min(a[2], b[2]) - max(a[0], b[0])) * max(0, min(a[3], b[3]) - max(a[1], b[1]))
+
+
+def touches(r, line):
+    """line là đoạn ngang hoặc dọc (x1, y1, x2, y2)."""
+    return line[0] < r[2] and line[2] > r[0] and line[1] < r[3] and line[3] > r[1]
+
+
+def rect(s):
+    return (s["x"], s["y"], s["x"] + s["w"], s["y"] + s["h"])
+
+
+def simplify(pts):
+    """Bỏ các điểm thẳng hàng."""
+    out = [pts[0]]
+    for p in pts[1:]:
+        if p == out[-1]:
+            continue
+        if len(out) > 1 and ((out[-2][0] == out[-1][0] == p[0]) or (out[-2][1] == out[-1][1] == p[1])):
+            out[-1] = p
+        else:
+            out.append(p)
+    return out
+
+
+def wrap(text, limit=15):
+    lines = [""]
+    for word in str(text).split():
+        if lines[-1] and len(lines[-1]) + 1 + len(word) > limit:
+            lines.append(word)
+        else:
+            lines[-1] = f"{lines[-1]} {word}".strip()
+    return lines
+
+
 # ---------- bố cục ----------
 # Mọi phép tính dùng hệ (f, c): f chạy dọc theo luồng, c vuông góc với luồng.
 # Sơ đồ ngang: (x, y) = (f, c). Sơ đồ dọc: (x, y) = (c, f).
@@ -138,8 +181,11 @@ class Layout:
         self.edges = []
         self.box = {}      # id -> (f giữa, c giữa, nửa f, nửa c)
         self.pool_of = {}
+        self.empty_pools = {p["id"] for p in spec["pools"]
+                            if not p.get("nodes") and not p.get("lanes")}
         self._place()
         self._route(gen_msg_flows)
+        self._label()
 
     def xy(self, f, c):
         return (int(f), int(c)) if self.horiz else (int(c), int(f))
@@ -199,55 +245,144 @@ class Layout:
         return n.get("lane", lanes[0]["id"]) if lanes else None
 
     # ----- đi dây -----
-    def _clear(self, pts, skip):
-        """True nếu đường gấp khúc không xuyên qua node nào khác."""
+    # Tìm đường vuông góc trên một lưới thưa (A*). Quy tắc theo thứ tự ưu tiên:
+    # không xuyên qua ký hiệu, không chạy đè lên đường khác, ít cắt nhau, ít gấp khúc.
+    DIRS = ((1, 0), (-1, 0), (0, 1), (0, -1))   # +f, -f, +c, -c
+
+    def _is_pool(self, i):
+        return self.pool_of[i] == i
+
+    def _grid(self):
+        fs, cs = set(), set()
         for s in self.shapes:
-            if s["kind"] != "node" or s["id"] in skip:
-                continue
             f, c, hf, hc = self.box[s["id"]]
-            for (f1, c1), (f2, c2) in zip(pts, pts[1:]):
-                if (min(f1, f2) < f + hf and max(f1, f2) > f - hf and
-                        min(c1, c2) < c + hc and max(c1, c2) > c - hc):
-                    return False
-        return True
+            if s["kind"] == "node":
+                fs.update((f, f - hf - STUB, f + hf + STUB, f - STEP[self.horiz] / 2,
+                           f + STEP[self.horiz] / 2, f - 15, f + 15))
+                cs.update((c, c - hc - STUB, c + hc + STUB, c - hc - STUB - 14, c + hc + STUB + 14))
+            else:
+                cs.update((c - hc + 14, c + hc - 14))
+                if s["kind"] == "pool":
+                    fs.update((f - hf + HEADER * 2 + 12, f + hf - 14))
+                    cs.update((c - hc - STUB, c + hc + STUB))
+                    cs.update((c - hc - GAP_POOLS / 2, c + hc + GAP_POOLS / 2,
+                               c - hc - GAP_POOLS / 2 - 12, c + hc + GAP_POOLS / 2 + 12))
+        low = ORIGIN - GAP_POOLS / 2 - 12
+        return (sorted({round(v) for v in fs if v >= low}),
+                sorted({round(v) for v in cs if v >= low}))
 
-    def _sequence_points(self, a, b, from_gateway):
-        fa, ca, haf, hac = self.box[a]
-        fb, cb, hbf, hbc = self.box[b]
-        d = 1 if fb >= fa else -1
-        sc = 1 if cb >= ca else -1
-        options = []
-        if abs(ca - cb) < 1:
-            if d > 0:
-                options.append([(fa + haf, ca), (fb - hbf, cb)])
-        elif abs(fa - fb) < 1:
-            options.append([(fa, ca + sc * hac), (fb, cb - sc * hbc)])
-        else:
-            along = [(fa + d * haf, ca), (fb, ca), (fb, cb - sc * hbc)]
-            across = [(fa, ca + sc * hac), (fa, cb), (fb - d * hbf, cb)]
-            options += [across, along] if from_gateway else [along, across]
-        for pts in options:
-            if self._clear(pts, {a, b}):
-                return pts
-        # đi vòng qua khoảng trống bên dưới hàng của node nguồn
-        gutter = max(ca + hac, cb + hbc) + 25 if abs(ca - cb) < 1 else ca + sc * (hac + 25)
-        sb = 1 if gutter >= cb else -1
-        return [(fa, ca + (1 if gutter >= ca else -1) * hac), (fa, gutter),
-                (fb, gutter), (fb, cb + sb * hbc)]
+    def _obstacles(self):
+        boxes, lane_lines = [], set()
+        for s in self.shapes:
+            f, c, hf, hc = self.box[s["id"]]
+            if s["kind"] == "node":
+                boxes.append((f - hf - 8, c - hc - 8, f + hf + 8, c + hc + 8))
+                continue
+            lane_lines.update((round(c - hc), round(c + hc)))
+            if s["kind"] == "lane" or s["parent"] is None:
+                boxes.append((f - hf, c - hc, f - hf + HEADER, c + hc))   # dải nhãn
+        return boxes, lane_lines
 
-    def _message_points(self, a, b):
-        fa, ca, haf, hac = self.box[a]
-        fb, cb, hbf, hbc = self.box[b]
-        if self.pool_of[a] == a:           # đầu nguồn là cả pool
-            fa = fb - 15
-        if self.pool_of[b] == b:           # đầu đích là cả pool
-            fb = fa + 15
-        if self.pool_of[a] != a:
-            fa += 15 if self.pool_of[b] != b else 0
-        d = 1 if cb > ca else -1
-        _, pc, _, phc = self.box[self.pool_of[b]]
-        gap = pc - d * (phc + GAP_POOLS / 2)
-        return [(fa, ca + d * hac), (fa, gap), (fb, gap), (fb, cb - d * hbc)]
+    def _ports(self, i, other, fs):
+        """Các điểm có thể nối vào phần tử i: (điểm trên viền, điểm chờ, hướng đi ra)."""
+        f, c, hf, hc = self.box[i]
+        if self._is_pool(i):
+            d = 2 if self.box[other][1] > c else 3
+            edge = c + self.DIRS[d][1] * hc
+            return [((x, edge), (x, round(edge + self.DIRS[d][1] * STUB)), d)
+                    for x in fs if f - hf + HEADER < x < f + hf
+                    # pool rỗng ghi tên ở giữa nên tránh nối vào đó
+                    and not (i in self.empty_pools and abs(x - f) < 60)]
+        sides = [2] if self.types.get(i) == "boundaryEvent" else range(4)
+        ports = []
+        for d in sides:
+            df, dc = self.DIRS[d]
+            ports.append(((f + df * hf, c + dc * hc),
+                          (round(f + df * (hf + STUB)), round(c + dc * (hc + STUB))), d))
+        return ports
+
+    def _path(self, src, tgt, grid, boxes, lane_lines, segments, used_ports, kind):
+        fs, cs = grid
+        fi, ci = {v: k for k, v in enumerate(fs)}, {v: k for k, v in enumerate(cs)}
+        cache = {}
+
+        def step_cost(a, b):
+            if (a, b) in cache:
+                return cache[(a, b)]
+            x1, x2 = sorted((a[0], b[0]))
+            y1, y2 = sorted((a[1], b[1]))
+            if any(x1 < r and x2 > l and y1 < bt and y2 > tp for l, tp, r, bt in boxes):
+                cache[(a, b)] = None
+                return None
+            flat = y1 == y2
+            length = (x2 - x1) + (y2 - y1)
+            cost = length
+            if flat and any(abs(y1 - l) < 8 for l in lane_lines):
+                cost += length
+            for p, q in segments:
+                px1, px2 = sorted((p[0], q[0]))
+                py1, py2 = sorted((p[1], q[1]))
+                if flat == (py1 == py2):
+                    near = abs(y1 - py1) < 9 if flat else abs(x1 - px1) < 9
+                    over = min(x2, px2) - max(x1, px1) if flat else min(y2, py2) - max(y1, py1)
+                    if near and over > 0:
+                        cost += 8 * over
+                elif flat:
+                    if x1 < px1 <= x2 and py1 < y1 < py2:
+                        cost += 90
+                elif px1 < x1 < px2 and y1 < py1 <= y2:
+                    cost += 90
+            cache[(a, b)] = cost
+            return cost
+
+        def port_penalty(i, d, role):
+            if self._is_pool(i):
+                return 0
+            roles = used_ports.get((i, d), set())
+            return 0 if not roles else (60 if roles == {role} else 300)
+
+        starts, goals = self._ports(src, tgt, fs), self._ports(tgt, src, fs)
+        goal = {}
+        for border, stub, d in goals:
+            if stub[0] in fi and stub[1] in ci:
+                goal[stub] = (border, d, port_penalty(tgt, d, "in") + (STUB if d != 1 else 0))
+        heap, best, tick = [], {}, 0
+        for border, stub, d in starts:
+            if stub[0] in fi and stub[1] in ci:
+                cost = STUB + port_penalty(src, d, "out") + (0 if d == 0 else STUB)
+                heapq.heappush(heap, (cost, tick, stub, d, [border, stub], d, False))
+                tick += 1
+        while heap:
+            cost, _, at, heading, path, start_dir, done = heapq.heappop(heap)
+            if done:
+                border, end_dir, _ = goal[at]
+                used_ports.setdefault((src, start_dir), set()).add("out")
+                used_ports.setdefault((tgt, end_dir), set()).add("in")
+                return simplify(path + [border])
+            if best.get((at, heading), 1e18) <= cost:
+                continue
+            best[(at, heading)] = cost
+            if at in goal:
+                border, end_dir, extra = goal[at]
+                turn = 0 if heading == (end_dir ^ 1) else 40
+                if heading != end_dir:      # không quay đầu ngược lại
+                    heapq.heappush(heap, (cost + STUB + extra + turn, tick, at, heading,
+                                          path, start_dir, True))
+                    tick += 1
+            x, y = fi[at[0]], ci[at[1]]
+            for d, (df, dc) in enumerate(self.DIRS):
+                if d == (heading ^ 1) or not (0 <= x + df < len(fs) and 0 <= y + dc < len(cs)):
+                    continue
+                nxt = (fs[x + df], cs[y + dc])
+                step = step_cost(at, nxt)
+                if step is None:
+                    continue
+                heapq.heappush(heap, (cost + step + (40 if d != heading else 0), tick, nxt, d,
+                                      path + [nxt], start_dir, False))
+                tick += 1
+        # không tìm được đường (hiếm): nối gấp khúc đơn giản
+        a, b = self.box[src], self.box[tgt]
+        return [(a[0], a[1]), (b[0], a[1]), (b[0], b[1])]
 
     def _route(self, gen_msg_flows):
         used = set()
@@ -259,24 +394,102 @@ class Layout:
             used.add(i)
             return i
 
-        types = {s["id"]: s["node"]["type"] for s in self.shapes if s["kind"] == "node"}
-        for f in self.spec.get("flows", []):
-            s, t = f["source"], f["target"]
-            pts = self._sequence_points(s, t, types[s] in GATEWAY_TYPES)
-            self.edges.append(dict(kind="seq", id=unique(f"Flow_{s}_{t}"), src=s, tgt=t,
-                                   name=f.get("name", ""), flow=f,
-                                   pts=[self.xy(*p) for p in pts]))
+        self.types = {s["id"]: s["node"]["type"] for s in self.shapes if s["kind"] == "node"}
+        wanted = [("seq", f) for f in self.spec.get("flows", [])]
         if gen_msg_flows:
-            for m in self.spec.get("message_flows", []):
-                s, t = m["source"], m["target"]
-                self.edges.append(dict(kind="msg", id=unique(f"MsgFlow_{s}_{t}"), src=s,
-                                       tgt=t, name=m.get("name", ""), flow=m,
-                                       pts=[self.xy(*p) for p in self._message_points(s, t)]))
+            wanted += [("msg", m) for m in self.spec.get("message_flows", [])]
+        for kind, f in wanted:
+            prefix = "Flow" if kind == "seq" else "MsgFlow"
+            self.edges.append(dict(kind=kind, id=unique(f"{prefix}_{f['source']}_{f['target']}"),
+                                   src=f["source"], tgt=f["target"],
+                                   name=f.get("name", ""), flow=f))
+        grid, (boxes, lane_lines) = self._grid(), self._obstacles()
+        segments, used_ports = [], {}
+
+        def span(e):
+            a, b = self.box[e["src"]], self.box[e["tgt"]]
+            return (e["kind"] == "msg", abs(a[0] - b[0]) + abs(a[1] - b[1]))
+
+        for e in sorted(self.edges, key=span):   # đường ngắn được chọn lối trước
+            pts = self._path(e["src"], e["tgt"], grid, boxes, lane_lines,
+                             segments, used_ports, e["kind"])
+            segments += list(zip(pts, pts[1:]))
+            e["pts"] = [self.xy(*p) for p in pts]
+
+    # ----- đặt nhãn -----
+    def _label(self):
+        """Chọn chỗ trống cho nhãn của event, gateway và đường nối."""
+        nodes = [rect(s) for s in self.shapes if s["kind"] == "node"]
+        strips, borders = [], []
+        for s in self.shapes:
+            if s["kind"] == "node":
+                continue
+            x, y, w, h = s["x"], s["y"], s["w"], s["h"]
+            strips.append((x, y, x + HEADER, y + h) if self.horiz else (x, y, x + w, y + HEADER))
+            borders += [(x, y, x + w, y), (x, y + h, x + w, y + h),
+                        (x, y, x, y + h), (x + w, y, x + w, y + h)]
+        lines = [(min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1]))
+                 for e in self.edges for a, b in zip(e["pts"], e["pts"][1:])]
+        placed = []
+
+        def score(r):
+            return (sum(1000 + area(r, o) for o in nodes if area(r, o))
+                    + sum(800 for o in placed if area(r, o))
+                    + sum(300 for o in lines if touches(r, o))
+                    + sum(200 for o in strips if area(r, o))
+                    + sum(50 for o in borders if touches(r, o))
+                    + (1000 if r[0] < 0 or r[1] < 0 else 0))
+
+        def choose(candidates):
+            best = min(candidates, key=score)   # hòa điểm thì lấy vị trí ưu tiên trước
+            placed.append(best)
+            return (int(best[0]), int(best[1]), int(best[2] - best[0]), int(best[3] - best[1]))
+
+        def at(cx, cy, w, h):
+            return (cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2)
+
+        for s in self.shapes:
+            if s["kind"] != "node" or not s["name"] or s["node"]["type"] in TASK_TYPES:
+                continue
+            w, h = label_size(s["name"])
+            cx, cy = s["x"] + s["w"] / 2, s["y"] + s["h"] / 2
+            candidates = []
+            for gap in (4, 14, 28):
+                dx, dy = s["w"] / 2 + w / 2 + gap, s["h"] / 2 + h / 2 + gap
+                below, above = at(cx, cy + dy, w, h), at(cx, cy - dy, w, h)
+                first = [above, below] if s["node"]["type"] in GATEWAY_TYPES else [below, above]
+                candidates += first + [at(cx + dx, cy, w, h), at(cx - dx, cy, w, h)]
+                candidates += [at(cx + i * (w / 2 + 6), cy + j * dy, w, h)
+                               for i in (1, -1) for j in (1, -1)]
+            s["label"] = choose(candidates)
+        for e in self.edges:
+            if not e["name"]:
+                continue
+            w, h = label_size(e["name"])
+            candidates = []
+            for (x1, y1), (x2, y2) in zip(e["pts"], e["pts"][1:]):
+                for t in (0.5, 0.3, 0.7, 0.15, 0.85):
+                    x, y = x1 + (x2 - x1) * t, y1 + (y2 - y1) * t
+                    for gap in (4, 14):
+                        if y1 == y2:
+                            candidates += [at(x, y - h / 2 - gap, w, h), at(x, y + h / 2 + gap, w, h)]
+                        else:
+                            candidates += [at(x + w / 2 + gap, y, w, h), at(x - w / 2 - gap, y, w, h)]
+            e["label"] = choose(candidates)
 
 
 # ---------- BPMN 2.0 XML ----------
 def participant_id(layout, i):
     return f"Participant_{i}" if layout.pool_of.get(i) == i else i
+
+
+def di_label(item):
+    if "label" not in item:
+        return ""
+    x, y, w, h = item["label"]
+    return ('        <bpmndi:BPMNLabel>\n'
+            f'          <dc:Bounds x="{x}" y="{y}" width="{w}" height="{h}" />\n'
+            '        </bpmndi:BPMNLabel>\n')
 
 
 def to_bpmn(spec, layout, flavor):
@@ -354,11 +567,11 @@ def to_bpmn(spec, layout, flavor):
             attrs += ' isMarkerVisible="true"'
         di.append(f'      <bpmndi:BPMNShape id="{ref}_di" {attrs}>\n'
                   f'        <dc:Bounds x="{s["x"]}" y="{s["y"]}" width="{s["w"]}" height="{s["h"]}" />\n'
-                  '      </bpmndi:BPMNShape>')
+                  f'{di_label(s)}      </bpmndi:BPMNShape>')
     for e in layout.edges:
         wp = "".join(f'        <di:waypoint x="{x}" y="{y}" />\n' for x, y in e["pts"])
         di.append(f'      <bpmndi:BPMNEdge id="{e["id"]}_di" bpmnElement="{e["id"]}">\n'
-                  f'{wp}      </bpmndi:BPMNEdge>')
+                  f'{wp}{di_label(e)}      </bpmndi:BPMNEdge>')
     return "\n".join(
         ['<?xml version="1.0" encoding="UTF-8"?>',
          f'<definitions {ns} id="Definitions_1" '
@@ -395,12 +608,20 @@ def to_drawio(layout):
     by_id = {s["id"]: s for s in layout.shapes}
     label = lambda v: esc(esc(v))   # value được đọc như HTML (html=1)
     cells = ['<mxCell id="0"/>', '<mxCell id="1" parent="0"/>']
+
+    def text_cell(item):
+        x, y, w, h = item["label"]
+        return (f'<mxCell id="{item["id"]}__label" value="{label(item["name"])}" '
+                'style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=11;" '
+                f'vertex="1" parent="1"><mxGeometry x="{x}" y="{y}" width="{w}" height="{h}" '
+                'as="geometry"/></mxCell>')
+
     for s in layout.shapes:
         parent = by_id.get(s["parent"])
         x = s["x"] - (parent["x"] if parent else 0)
         y = s["y"] - (parent["y"] if parent else 0)
         cells.append(
-            f'<mxCell id="{s["id"]}" value="{label(s["name"])}" '
+            f'<mxCell id="{s["id"]}" value="{"" if "label" in s else label(s["name"])}" '
             f'style="{drawio_style(s, layout.horiz)}" vertex="1" parent="{s["parent"] or 1}">'
             f'<mxGeometry x="{x}" y="{y}" width="{s["w"]}" height="{s["h"]}" as="geometry"/></mxCell>')
         if s["kind"] == "node":
@@ -423,10 +644,11 @@ def to_drawio(layout):
                   if e["kind"] == "msg" else "endArrow=block;endFill=1;")
         points = "".join(f'<mxPoint x="{x}" y="{y}"/>' for x, y in e["pts"][1:-1])
         cells.append(
-            f'<mxCell id="{e["id"]}" value="{label(e["name"])}" style="{style}" edge="1" '
+            f'<mxCell id="{e["id"]}" value="" style="{style}" edge="1" '
             f'parent="1" source="{e["src"]}" target="{e["tgt"]}">'
             f'<mxGeometry relative="1" as="geometry"><Array as="points">{points}</Array>'
             '</mxGeometry></mxCell>')
+    cells += [text_cell(i) for i in layout.shapes + layout.edges if "label" in i]
     return ('<mxfile host="app.diagrams.net"><diagram id="bpmn-1" name="BPMN">'
             '<mxGraphModel grid="1" gridSize="10" page="0"><root>'
             + "".join(cells) +
@@ -434,16 +656,6 @@ def to_drawio(layout):
 
 
 # ---------- SVG preview ----------
-def wrap(text, limit=15):
-    lines = [""]
-    for word in str(text).split():
-        if lines[-1] and len(lines[-1]) + 1 + len(word) > limit:
-            lines.append(word)
-        else:
-            lines[-1] = f"{lines[-1]} {word}".strip()
-    return lines
-
-
 def svg_text(x, y, lines, extra=""):
     top = y - (len(lines) - 1) * 7
     return "".join(f'<text x="{x}" y="{top + i * 14 + 4}" text-anchor="middle"{extra}>{esc(l)}</text>'
@@ -480,13 +692,9 @@ def to_svg(layout):
                 out.append(f'<circle cx="{cx}" cy="{cy}" r="{w / 2 - 3}" fill="none" stroke="#333"/>')
             if n.get("event") in EVENT_MARKS:
                 out.append(svg_text(cx, cy, [EVENT_MARKS[n["event"]]], ' font-size="16"'))
-            lines = wrap(s["name"], 18)
-            out.append(svg_text(cx, y + h + 8 + len(lines) * 7, lines))
         elif t in GATEWAY_TYPES:
             out.append(f'<polygon points="{cx},{y} {x + w},{cy} {cx},{y + h} {x},{cy}" fill="#fff" stroke="#333"/>')
             out.append(svg_text(cx, cy, [GATEWAY_MARKS[t]], ' font-size="20"'))
-            lines = wrap(s["name"], 18)
-            out.append(svg_text(cx, y - 4 - len(lines) * 7, lines))
         else:
             sw = 3 if t == "callActivity" else 1
             out.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="#fff" stroke="#333" stroke-width="{sw}"/>')
@@ -496,12 +704,10 @@ def to_svg(layout):
         style = ('stroke-dasharray="6 4" marker-end="url(#open)"' if e["kind"] == "msg"
                  else 'marker-end="url(#arrow)"')
         out.append(f'<polyline points="{pts}" fill="none" stroke="#333" {style}/>')
-        if e["name"]:
-            # nhãn đặt ở đoạn dài nhất để tránh đè lên node
-            (x1, y1), (x2, y2) = max(zip(e["pts"], e["pts"][1:]),
-                                     key=lambda s: abs(s[0][0] - s[1][0]) + abs(s[0][1] - s[1][1]))
-            out.append(svg_text((x1 + x2) / 2, (y1 + y2) / 2 - 8, [e["name"]],
-                                ' stroke="#fff" stroke-width="3" paint-order="stroke"'))
+    for item in layout.shapes + layout.edges:
+        if "label" in item:
+            x, y, w, h = item["label"]
+            out.append(svg_text(x + w / 2, y + h / 2, wrap(item["name"], 14), ' font-size="11"'))
     out.append("</svg>")
     return "\n".join(out) + "\n"
 

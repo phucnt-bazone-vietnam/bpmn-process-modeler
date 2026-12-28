@@ -54,12 +54,14 @@ Mở file HTML bằng trình duyệt để xem sơ đồ và ba kết quả:
 2. Sơ đồ có vi phạm luật mô hình thường gặp hay không, ví dụ message flow xuất phát từ start event hoặc task không có luồng đi ra. Bạn bấm vào một lỗi để tô đỏ phần tử đó.
 3. Trình đọc bpmn.io có mở được file hay không.
 
+Trang còn có mục "Bố cục", báo những chỗ nhãn đè ký hiệu hoặc đường nối đè nhau. Mục này không thuộc chuẩn OMG.
+
 Trang HTML cần mạng để tải thư viện hiển thị bpmn-js. Kết quả "Đạt" không phải chứng nhận của OMG, vì script chỉ kiểm một phần luật trong đặc tả.
 
 ## Giới hạn hiện tại
 
 - Script xếp các bước theo đúng thứ tự trong file JSON, mỗi bước một cột. Sơ đồ nhiều nhánh có thể bị rộng và bạn nên chỉnh lại trong Camunda Modeler hoặc draw.io.
-- Đường nối được định tuyến đơn giản nên với quy trình phức tạp, một số đường có thể cắt nhau.
+- Script đặt nhãn vào chỗ trống và cho đường nối né ký hiệu, né nhau. Với quy trình phức tạp, một số đường vẫn phải cắt nhau.
 - Sub-process chỉ vẽ được ở dạng thu gọn.
 - File `.drawio` và `.svg` không vẽ biểu tượng riêng cho từng loại task (user task, service task...).
 - Tùy chọn `--flavor camunda` chỉ khai báo file là Camunda 8. Bạn vẫn phải cấu hình job type, form và biểu thức trước khi deploy.
