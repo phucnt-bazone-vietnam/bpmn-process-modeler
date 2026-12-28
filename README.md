@@ -13,9 +13,9 @@ An agent skill (`bpmn-assistant`) that turns a plain-language description of a b
 
 > Created by **Phúc NT** · [BA Zone](https://bazone.vn), a community of Business Analysts and Product Owners in Vietnam.
 
-![BPMN diagram of a recruitment process, from the offer letter to onboarding](docs/sample-recruitment.png)
+![BPMN diagram of a recruitment process, from the offer proposal to onboarding](docs/sample-recruitment.png)
 
-*Sample: the offer and onboarding part of a recruitment process with 6 lanes. The layout was refined by hand after drafting, so the first output of the skill will look simpler. [View the full diagram](docs/sample-recruitment-full.png).*
+*Sample: the offer and onboarding stages of a recruitment process, redrawn as a standalone diagram. The layout was refined by hand after drafting, so the first output of the skill will look simpler. [View the full diagram](docs/sample-recruitment-full.png).*
 
 ## Start here (3 minutes)
 

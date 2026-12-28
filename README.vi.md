@@ -11,9 +11,9 @@ Skill `bpmn-assistant` giúp BA vẽ sơ đồ quy trình BPMN 2.0 bằng cách 
 
 > Phát triển bởi **Phúc NT** · [BA Zone](https://bazone.vn), cộng đồng Business Analyst & Product Owner Việt Nam.
 
-![Sơ đồ BPMN quy trình tuyển dụng, đoạn từ gửi Offer đến tiếp nhận nhân sự](docs/sample-recruitment.png)
+![Sơ đồ BPMN quy trình tuyển dụng, đoạn từ đề xuất Offer đến tiếp nhận nhân sự](docs/sample-recruitment.png)
 
-*Ví dụ: đoạn Offer và Onboarding của một quy trình tuyển dụng có 6 lane. Bố cục đã được chỉnh thêm sau khi vẽ nháp, nên bản đầu tiên skill xuất ra sẽ đơn giản hơn. [Xem toàn bộ sơ đồ](docs/sample-recruitment-full.png).*
+*Ví dụ: giai đoạn Offer và Onboarding của một quy trình tuyển dụng, được vẽ lại thành sơ đồ riêng. Bố cục đã được chỉnh thêm sau khi vẽ nháp, nên bản đầu tiên skill xuất ra sẽ đơn giản hơn. [Xem toàn bộ sơ đồ](docs/sample-recruitment-full.png).*
 
 ## Bắt đầu trong 3 phút
 
