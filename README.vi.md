@@ -7,7 +7,7 @@
 
 [English](README.md) · **Tiếng Việt**
 
-Skill `bpmn-assistant` giúp BA vẽ sơ đồ quy trình BPMN 2.0 bằng cách mô tả nghiệp vụ bằng lời. Claude hỏi lại những chỗ còn mơ hồ, chốt pool và lane với bạn, cho xem trước sơ đồ, rồi mới xuất file.
+Skill `bpmn-assistant` giúp BA vẽ sơ đồ quy trình BPMN 2.0 bằng cách mô tả nghiệp vụ bằng lời. Claude hỏi lại những chỗ còn mơ hồ, chốt pool và lane với bạn, cho xem trước sơ đồ, chỉ ra những lỗ hổng nghiệp vụ còn lại, rồi mới xuất file.
 
 > Phát triển bởi **Phúc NT** · [BA Zone](https://bazone.vn), cộng đồng Business Analyst & Product Owner Việt Nam.
 
@@ -33,6 +33,33 @@ Có một điều mình thấy hữu ích là mấy câu skill hỏi lại thư�
 
 Sơ đồ đầu tiên chỉ là bản nháp. Bạn vẫn nên ngồi rà lại với người đang làm quy trình đó.
 
+## Skill review sơ đồ cho bạn
+
+Một sơ đồ đúng chuẩn BPMN vẫn có thể sai nghiệp vụ. Vì vậy, sau khi vẽ preview, skill đi lại từng nhánh và tìm những chỗ quy trình có thể treo, dừng sớm hoặc bỏ sót trường hợp. Bạn cũng có thể gửi một sơ đồ có sẵn và nhờ "review lại luồng BPMN".
+
+Skill soát theo [danh sách 10 câu hỏi](references/gap-review.md), ví dụ:
+
+- Ứng viên, khách hàng hoặc đối tác không trả lời thì quy trình đi đâu?
+- Một đơn hoặc một hồ sơ bị loại thì những cái còn lại có được xử lý tiếp không?
+- Vòng lặp nào chưa có điểm dừng?
+- Ai đó hủy giữa chừng thì việc đã làm được thu hồi ra sao?
+
+Mỗi lỗ hổng được nêu kèm vị trí trên sơ đồ, tình huống gây lỗi, đề xuất sửa và câu cần hỏi stakeholder. Bạn chọn mục nào cần sửa. Skill không tự đặt ra chính sách như số ngày chờ hay số lần thương lượng.
+
+**Ví dụ:** với sơ đồ Offer và Onboarding ở đầu trang, skill chỉ ra ba lỗ hổng nghiêm trọng. Sơ đồ dưới đây là bản đã sửa:
+
+| Lỗ hổng | Cách sửa |
+|---|---|
+| Ứng viên im lặng thì quy trình đứng mãi | Thêm nhánh quá hạn 5 ngày ở ba điểm chờ |
+| Director không duyệt mức lương mới thì ứng viên bị loại | Gửi lại Offer cũ nếu đã từng gửi |
+| Ứng viên rút lui nhưng không có đường xử lý | Thêm nhánh rút lui, thu hồi tài khoản và thiết bị, báo Hiring Manager |
+
+![Sơ đồ BPMN Offer và Onboarding sau khi sửa theo kết quả review](docs/sample-offer-onboarding-reviewed.png)
+
+*Mốc 5 ngày và việc giữ Offer cũ là quyết định của người dùng trong ví dụ này. Bố cục đã được chỉnh thêm sau khi vẽ. Sơ đồ vẫn còn chỗ chưa xử lý: ứng viên rút lui trong lúc IT đang chuẩn bị, và số lần thương lượng chưa bị giới hạn.*
+
+Kết quả review là gợi ý để bạn mang đi xác nhận. Nó không thay được buổi rà soát với người đang vận hành quy trình.
+
 ## Skill này dành cho ai?
 
 - **Business Analyst:** bạn vừa phỏng vấn stakeholder xong, ghi chú còn lộn xộn. Skill giúp bạn có bản nháp để mang đi xác nhận lại.
@@ -47,7 +74,7 @@ Nói chung, nếu công việc của bạn cần trả lời câu hỏi "ai làm
 
 1. Cài skill theo hướng dẫn bên dưới.
 2. Mở một phiên chat mới và mô tả một quy trình bạn hiểu rõ: ai tham gia, bắt đầu từ đâu, rẽ nhánh chỗ nào và kết thúc ra sao.
-3. Trả lời các câu hỏi, chốt pool và lane, rồi xem bản preview.
+3. Trả lời các câu hỏi, chốt pool và lane, xem bản preview, rồi chọn những lỗ hổng cần sửa.
 4. Mở file `.review.html` và đi lại sơ đồ cùng người đang vận hành quy trình.
 
 **Mẹo:** bạn nên bắt đầu với quy trình nhỏ, khoảng 5 đến 10 bước. Khi luồng chính đã đúng thì mới thêm các trường hợp ngoại lệ.

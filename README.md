@@ -9,7 +9,7 @@ BPMN là kỹ năng khá khó, nên skill chưa thể hoàn thiện ngay. Mong c
 
 **English** · [Tiếng Việt](README.vi.md)
 
-An agent skill (`bpmn-assistant`) that turns a plain-language description of a business process into an OMG BPMN 2.0 diagram. It is designed to ask about anything unclear, agree on pools and lanes with you, show a preview, and only then export the files.
+An agent skill (`bpmn-assistant`) that turns a plain-language description of a business process into an OMG BPMN 2.0 diagram. It is designed to ask about anything unclear, agree on pools and lanes with you, show a preview, point out the business gaps that remain, and only then export the files.
 
 > Created by **Phúc NT** · [BA Zone](https://bazone.vn), a community of Business Analysts and Product Owners in Vietnam.
 
@@ -35,6 +35,33 @@ The follow-up questions often point at gaps in the requirements, so you can take
 
 The first diagram is a draft. Review it with the people who actually run the process.
 
+## The skill reviews the diagram with you
+
+A diagram can follow the BPMN standard and still get the business wrong. After drawing the preview, the skill walks every branch and looks for places where the process can hang, end too early or miss a case. You can also hand it an existing diagram and ask for a review.
+
+It works through [a checklist of 10 questions](references/gap-review.md) (written in Vietnamese), for example:
+
+- Where does the process go if the candidate, customer or partner never replies?
+- When one application or order is rejected, are the remaining ones still handled?
+- Which loops have no way out?
+- If someone cancels halfway, how is the finished work rolled back?
+
+Each gap comes with its location, the scenario that exposes it, a suggested fix and a question for your stakeholders. You choose what to fix. The skill does not invent policy, such as how many days to wait or how many negotiation rounds to allow.
+
+**Example:** for the offer and onboarding diagram at the top of this page, the skill found three serious gaps. Below is the fixed version (labels are in Vietnamese):
+
+| Gap | Fix |
+|---|---|
+| The process waits forever if the candidate goes silent | A 5-day timeout on all three waiting points |
+| The candidate is rejected when the Director declines a revised salary | Resend the original offer if one was already sent |
+| Nothing handles a candidate who withdraws | A withdrawal branch that revokes accounts and equipment and tells the Hiring Manager |
+
+![Offer and onboarding BPMN diagram after fixing the review findings](docs/sample-offer-onboarding-reviewed.png)
+
+*The 5-day limit and keeping the original offer were the user's decisions in this example. The layout was adjusted after drawing. Some gaps remain: a withdrawal while IT is preparing, and no limit on negotiation rounds.*
+
+Treat the findings as questions to confirm. They do not replace a walkthrough with the people who run the process.
+
 ## Who is it for?
 
 - **Business Analysts:** you have just interviewed stakeholders and your notes are messy. Get a draft you can take back for confirmation.
@@ -49,7 +76,7 @@ If your work involves asking "who does what, and what happens next?", give it a 
 
 1. Install the skill (see below).
 2. Start a new chat and describe one process you know well: who is involved, what starts it, where it branches and how it can end.
-3. Answer the questions, confirm the pools and lanes, then check the preview.
+3. Answer the questions, confirm the pools and lanes, check the preview, then choose which gaps to fix.
 4. Open the `.review.html` file and go through the diagram with someone who runs the process.
 
 **Tip:** begin with a small process of 5 to 10 steps. Add exceptions once the main path is right.

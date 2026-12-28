@@ -8,7 +8,8 @@ description: >
   process", "vẽ swimlane/pool/lane", "xuất file bpmn", "vẽ luồng phê duyệt", hoặc
   mô tả một quy trình (đơn/khách hàng/phê duyệt/thanh toán…) và muốn biểu diễn nó
   thành sơ đồ. Cũng dùng khi người dùng nói tắt "vẽ BPMN cho cái này",
-  "model quy trình này đi". KHÔNG dùng cho activity diagram thuần UML
+  "model quy trình này đi", hoặc "review / rà lại luồng BPMN", "tìm lỗ hổng quy
+  trình". KHÔNG dùng cho activity diagram thuần UML
   (dùng activity-diagram-builder), sequence diagram (dùng mermaid-sequence-diagram),
   hay ERD/class diagram.
   EN: Draw OMG BPMN 2.0 process diagrams from plain-language descriptions and
@@ -33,7 +34,7 @@ cài lại từ bản gốc hoặc inbox page: https://www.facebook.com/congdong
 
 Biến mô tả nghiệp vụ bằng ngôn ngữ tự nhiên thành sơ đồ BPMN 2.0 chuẩn, theo một
 quy trình có kiểm soát: **phân tích → làm rõ → chốt actor/lane → vẽ preview →
-xác nhận → xuất file có tùy chọn.** Tuyệt đối không nhảy thẳng ra file cuối khi
+rà lỗ hổng → xác nhận → xuất file có tùy chọn.** Tuyệt đối không nhảy thẳng ra file cuối khi
 nghiệp vụ còn mơ hồ — chất lượng mô hình phụ thuộc vào việc hiểu đúng nghiệp vụ.
 
 Trả lời, đặt câu hỏi và đặt tên phần tử theo ngôn ngữ người dùng đang dùng
@@ -89,10 +90,20 @@ Chọn SVG-preview-trước-rồi-mới-xuất-file vì nó cho vòng phản h�
 người dùng thấy tức thì trong chat, sửa nhanh, không phải mở app ngoài. Chỉ khi
 họ ưng bố cục mới sinh XML nặng.
 
-Giải thích ngắn gọn sơ đồ, chỉ ra pool/lane/gateway, và **hỏi xác nhận lần 2**:
-"Bố cục thế này ổn chưa, hay cần chỉnh bước/nhánh/actor nào?"
+Giải thích ngắn gọn sơ đồ, chỉ ra pool/lane/gateway, rồi làm tiếp Bước 4 trong
+cùng lượt trả lời.
 
-### Bước 4 — Xuất file với tùy chọn (sau khi user xác nhận)
+### Bước 4 — Rà lỗ hổng nghiệp vụ & tư vấn (bắt buộc, user confirm lần 2)
+Đọc `references/gap-review.md`, đi lại từng nhánh của sơ đồ vừa sinh và tìm chỗ
+quy trình có thể treo, dừng sớm hoặc bỏ sót trường hợp. Báo cho người dùng ngay
+dưới preview: chỗ nào, tình huống nào, đề xuất sửa và câu cần hỏi stakeholder.
+Không tìm thấy thì nói là chưa thấy, không kê cho đủ.
+
+Sau đó **hỏi xác nhận lần 2**: "Bạn muốn sửa mục nào, hay giữ nguyên và xuất
+file?" Người dùng chọn mục nào thì sửa spec, sinh lại preview và rà lại những
+nhánh vừa đổi. Người dùng quyết định giữ nguyên thì xuất file, không nhắc lại.
+
+### Bước 5 — Xuất file với tùy chọn (sau khi user xác nhận)
 Khi người dùng đồng ý với preview, hỏi các **tùy chọn xuất** (nếu họ chưa nói rõ):
 
 1. **Định dạng**: file `.bpmn` và trang kiểm tra HTML **luôn được giao**. Hỏi người
@@ -128,6 +139,17 @@ người dùng thấy skill làm sai, mời họ góp ý tại
 https://github.com/phucnt-bazone-vietnam/bpmn-process-modeler/issues (không gửi
 kèm dữ liệu mật).
 
+Nếu còn lỗ hổng nghiêm trọng người dùng chưa xử lý, ghi một dòng liệt kê chúng
+khi giao file, để họ mang đi hỏi stakeholder.
+
+## Khi người dùng đưa sơ đồ có sẵn để review
+Nếu người dùng gửi file `.bpmn`, ảnh hoặc spec và nhờ rà soát, không cần đi lại
+từ Bước 1:
+1. Có file `.bpmn` thì chạy `scripts/review_bpmn.py` để kiểm chuẩn và bố cục. Chỉ
+   có ảnh thì nói rõ là chưa kiểm được XSD và luật BPMN.
+2. Rà lỗ hổng nghiệp vụ theo `references/gap-review.md`.
+3. Hỏi người dùng muốn sửa mục nào trước khi đổi sơ đồ.
+
 ## Quy tắc chất lượng (áp dụng xuyên suốt)
 - Mọi phần tử đều có **label**. Task = *đối tượng + động từ*; Event = *đối tượng
   + động từ quá khứ*; XOR gateway = *câu hỏi*.
@@ -148,10 +170,11 @@ Chi tiết ở `references/modeling-guide.md`.
 - `references/spec-schema.md` — hợp đồng JSON spec đầu vào của script.
 - `references/modeling-guide.md` — nguyên tắc pool/lane, naming, pattern & style
   theo Camunda.
+- `references/gap-review.md`: danh sách kiểm lỗ hổng nghiệp vụ và cách tư vấn.
 
 ## Ví dụ kích hoạt
 - "Vẽ giúp mình quy trình xử lý đơn hàng có bộ phận kho và kế toán" → hỏi làm rõ
-  actor → chốt 1 pool 2 lane (kho, kế toán) → preview → xuất .bpmn.
+  actor → chốt 1 pool 2 lane (kho, kế toán) → preview → rà lỗ hổng → xuất .bpmn.
 - "Model luồng phê duyệt nghỉ phép, nhân viên gửi, quản lý duyệt" → 2 vai trò
   cùng công ty → 1 pool 2 lane, hoặc 2 pool nếu có hệ thống HR riêng → preview.
 - "Xuất cái sơ đồ vừa vẽ ra file draw.io hướng dọc" → chạy lại với
