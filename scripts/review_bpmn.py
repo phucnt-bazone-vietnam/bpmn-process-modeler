@@ -12,12 +12,13 @@ Hai lớp kiểm tra:
 (c) 2026 Phúc NT · BA Zone. MIT License.
 """
 import argparse
+import hashlib
 import io
 import json
 import os
 import sys
 import urllib.request
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as ET  # nosec B405
 import zipfile
 
 M = "{http://www.omg.org/spec/BPMN/20100524/MODEL}"
@@ -26,6 +27,7 @@ DC = "{http://www.omg.org/spec/DD/20100524/DC}"
 WP = "{http://www.omg.org/spec/DD/20100524/DI}"
 XSD_JAR = ("https://repo1.maven.org/maven2/org/camunda/bpm/model/camunda-bpmn-model/"
            "7.21.0/camunda-bpmn-model-7.21.0.jar")
+XSD_SHA256 = "bdfb278ad948b33347779fcdf457da049b1617b65e2abb4ba46548a29cf206c2"
 XSD_FILES = ["BPMN20.xsd", "Semantic.xsd", "BPMNDI.xsd", "DI.xsd", "DC.xsd"]
 
 ACTIVITIES = {"task", "userTask", "serviceTask", "sendTask", "receiveTask", "manualTask",
@@ -228,8 +230,12 @@ def fetch_xsd():
     folder = os.path.join(os.path.expanduser("~"), ".cache", "bpmn-assistant", "xsd")
     if not all(os.path.exists(os.path.join(folder, f)) for f in XSD_FILES):
         os.makedirs(folder, exist_ok=True)
-        with urllib.request.urlopen(XSD_JAR, timeout=60) as r:
-            jar = zipfile.ZipFile(io.BytesIO(r.read()))
+        # URL https cố định; nội dung được đối chiếu SHA-256 trước khi dùng
+        with urllib.request.urlopen(XSD_JAR, timeout=60) as r:  # nosec B310
+            data = r.read()
+        if hashlib.sha256(data).hexdigest() != XSD_SHA256:
+            raise ValueError("checksum mismatch, XSD package rejected")
+        jar = zipfile.ZipFile(io.BytesIO(data))
         for f in XSD_FILES:
             with open(os.path.join(folder, f), "wb") as out:
                 out.write(jar.read(f"org/camunda/bpm/model/bpmn/schema/{f}"))
@@ -245,7 +251,8 @@ def check_xsd(path, folder):
     except ImportError:
         return "skipped", ["Chưa cài thư viện lxml (pip install lxml)."]
     schema = etree.XMLSchema(etree.parse(os.path.join(folder, "BPMN20.xsd")))
-    if schema.validate(etree.parse(path)):
+    safe = etree.XMLParser(resolve_entities=False, no_network=True, load_dtd=False)
+    if schema.validate(etree.parse(path, safe)):
         return "valid", []
     return "invalid", [f"Dòng {e.line}: {e.message}" for e in list(schema.error_log)[:20]]
 
@@ -254,8 +261,10 @@ PAGE = """<!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kiểm tra BPMN</title>
-<link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/diagram-js.css">
-<link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/bpmn-font/css/bpmn.css">
+<link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/diagram-js.css"
+  integrity="sha384-2WPRuHNLlqer/8fKQLOMZSWVINTz4vDTnIB1SXm75ubMI3oBGJyfvuOcPPc0Pfjh" crossorigin="anonymous">
+<link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/bpmn-font/css/bpmn.css"
+  integrity="sha384-8tty/x85ufSya/WwOVNWRKW8kN5cRZBN72EY7ldimsrm+XdO5m9J3JGDkzv6YFWN" crossorigin="anonymous">
 <style>
 *{box-sizing:border-box} body{margin:0;font:14px/1.5 Arial,sans-serif;display:flex;height:100vh;color:#1a1a1a}
 #canvas{flex:1;min-width:0;height:100%} aside{width:340px;border-left:1px solid #ddd;padding:16px;overflow:auto}
@@ -278,7 +287,8 @@ button{padding:6px 12px;margin:10px 6px 0 0;cursor:pointer} small{color:#666}
 <p><small>Trang này kiểm XSD và một tập luật mô hình thường gặp, không phải chứng nhận đầy đủ của OMG.
 Sơ đồ đúng chuẩn vẫn có thể sai nghiệp vụ, nên bạn cần tự rà lại nội dung.</small></p>
 </aside>
-<script src="https://unpkg.com/bpmn-js@17.11.1/dist/bpmn-navigated-viewer.production.min.js"></script>
+<script src="https://unpkg.com/bpmn-js@17.11.1/dist/bpmn-navigated-viewer.production.min.js"
+  integrity="sha384-izUzsqBpTLenW0ylFgbiLMoW5T0/fTAi+oOM/yuwnzOZAc8OFynG1LHJGsCWEP4G" crossorigin="anonymous"></script>
 <script>
 const D = /*DATA*/null;
 const $ = id => document.getElementById(id);
@@ -342,7 +352,10 @@ def main():
 
     with open(args.bpmn, encoding="utf-8-sig") as f:
         xml = f.read()
-    root = ET.fromstring(xml.encode("utf-8"))
+    # BPMN không cần DTD; từ chối để tránh tấn công XXE / entity expansion
+    if "<!DOCTYPE" in xml or "<!ENTITY" in xml:
+        sys.exit("Rejected: DOCTYPE/ENTITY declarations are not allowed in BPMN files.")
+    root = ET.fromstring(xml.encode("utf-8"))  # nosec B314
     if root.tag != f"{M}definitions":
         sys.exit("File is not BPMN 2.0 (root element is not OMG <definitions>).")
     folder = args.xsd

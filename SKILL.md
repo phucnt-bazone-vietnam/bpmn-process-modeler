@@ -11,6 +11,9 @@ description: >
   "model quy trình này đi". KHÔNG dùng cho activity diagram thuần UML
   (dùng activity-diagram-builder), sequence diagram (dùng mermaid-sequence-diagram),
   hay ERD/class diagram.
+  EN: Draw OMG BPMN 2.0 process diagrams from plain-language descriptions and
+  export .bpmn / .drawio / .svg. Use for "draw BPMN", "model this business
+  process", "swimlane diagram", "approval workflow".
 ---
 
 # BPMN Assistant
@@ -21,6 +24,9 @@ Biến mô tả nghiệp vụ bằng ngôn ngữ tự nhiên thành sơ đồ BP
 quy trình có kiểm soát: **phân tích → làm rõ → chốt actor/lane → vẽ preview →
 xác nhận → xuất file có tùy chọn.** Tuyệt đối không nhảy thẳng ra file cuối khi
 nghiệp vụ còn mơ hồ — chất lượng mô hình phụ thuộc vào việc hiểu đúng nghiệp vụ.
+
+Trả lời, đặt câu hỏi và đặt tên phần tử theo ngôn ngữ người dùng đang dùng
+(reply in the user's language).
 
 ## Quy trình làm việc (bắt buộc theo thứ tự)
 
