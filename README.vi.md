@@ -8,6 +8,21 @@ Skill `bpmn-assistant` giúp BA vẽ sơ đồ quy trình BPMN 2.0 bằng cách 
 
 ![Sơ đồ quy trình xin nghỉ phép và kết quả kiểm tra chuẩn OMG](docs/preview.png)
 
+## Bắt đầu trong 3 phút
+
+1. Cài skill theo hướng dẫn bên dưới.
+2. Mở một phiên chat mới và mô tả một quy trình bạn hiểu rõ: ai tham gia, bắt đầu từ đâu, rẽ nhánh chỗ nào và kết thúc ra sao.
+3. Trả lời các câu hỏi, chốt pool và lane, rồi xem bản preview.
+4. Mở file `.review.html` và đi lại sơ đồ cùng người đang vận hành quy trình.
+
+**Mẹo:** bạn nên bắt đầu với quy trình nhỏ, khoảng 5 đến 10 bước. Khi luồng chính đã đúng thì mới thêm các trường hợp ngoại lệ.
+
+## BPMN khó, nên rất cần bạn góp ý
+
+Vẽ BPMN cho đúng cần luyện tập, kể cả với BA lâu năm. BPMN có nhiều ký hiệu và nhiều luật, và cùng một nghiệp vụ thường có vài cách mô hình hóa hợp lý. Skill này sẽ có lúc sai: chọn nhầm ký hiệu, bỏ sót luồng ngoại lệ hoặc xếp sơ đồ chưa đẹp. Bạn hãy coi kết quả là bản nháp đầu tiên và tự rà lại.
+
+Gặp chỗ sai, bạn [mở một issue](https://github.com/phucnt-bazone-vietnam/bpmn-process-modeler/issues) giúp mình. Góp ý hữu ích nhất gồm ba phần: bạn đã yêu cầu gì, skill trả về gì và bạn mong đợi gì. Issue là công khai, nên hãy xóa dữ liệu mật và thông tin cá nhân trước khi gửi.
+
 ## Bạn nhận được gì
 
 | Định dạng | Mở bằng | Dùng khi |
@@ -85,7 +100,9 @@ bpmn-process-modeler/
 
 ## Bảo mật
 
-Xem [SECURITY.md](SECURITY.md).
+Script không kết nối mạng khi sinh sơ đồ. Có hai trường hợp cần mạng: tải bộ XSD ở lần kiểm tra đầu tiên, và nạp thư viện hiển thị khi mở trang `.review.html`.
+
+Ngày 28/12/2026, tác giả đã tự rà bảo mật với sự hỗ trợ của AI và không phát hiện vấn đề nào trong các hạng mục đã kiểm. Đây không phải đánh giá độc lập của bên thứ ba. Danh sách hạng mục và cách tự kiểm lại có trong [SECURITY.md](SECURITY.md).
 
 ## Giấy phép
 

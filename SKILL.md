@@ -112,6 +112,11 @@ file đã đúng chuẩn OMG.
 Rồi giao file cho người dùng (dùng `present_files` nếu có). Nhắc họ mở `.bpmn` bằng
 https://demo.bpmn.io hoặc Camunda Modeler, và mở `.drawio` bằng draw.io.
 
+Khi giao file, nhắc một câu ngắn rằng BPMN khó và đây là bản nháp cần rà lại. Nếu
+người dùng thấy skill làm sai, mời họ góp ý tại
+https://github.com/phucnt-bazone-vietnam/bpmn-process-modeler/issues (không gửi
+kèm dữ liệu mật).
+
 ## Quy tắc chất lượng (áp dụng xuyên suốt)
 - Mọi phần tử đều có **label**. Task = *đối tượng + động từ*; Event = *đối tượng
   + động từ quá khứ*; XOR gateway = *câu hỏi*.

@@ -8,6 +8,21 @@ An agent skill (`bpmn-assistant`) that turns a plain-language description of a b
 
 ![A leave request process diagram next to its BPMN check results](docs/preview.png)
 
+## Start here (3 minutes)
+
+1. Install the skill (see below).
+2. Start a new chat and describe one process you know well: who is involved, what starts it, where it branches and how it can end.
+3. Answer the questions, confirm the pools and lanes, then check the preview.
+4. Open the `.review.html` file and go through the diagram with someone who runs the process.
+
+**Tip:** begin with a small process of 5 to 10 steps. Add exceptions once the main path is right.
+
+## BPMN is hard, so tell us what breaks
+
+Good BPMN takes practice, even for experienced analysts. There are many symbols and rules, and one business process can often be modeled in several reasonable ways. This skill will get things wrong: it may pick the wrong element, miss an exception path or lay out a diagram badly. Treat its output as a first draft that you review.
+
+Please [open an issue](https://github.com/phucnt-bazone-vietnam/bpmn-process-modeler/issues) when that happens. The most useful reports include what you asked for, what you got and what you expected. Remove any confidential or personal data first, because issues are public.
+
 ## Outputs
 
 | File | Open with | Use it to |
@@ -66,7 +81,7 @@ A passing result is not an OMG certification, and it does not tell you whether t
 
 ## Security
 
-See [SECURITY.md](SECURITY.md) for what the skill accesses over the network.
+The scripts make no network calls while generating diagrams. See [SECURITY.md](SECURITY.md) for the two cases that use the network, the latest self-check and how to repeat it.
 
 ## License
 
