@@ -1,5 +1,10 @@
 # BPMN Process Modeler · BA Zone
 
+> **Skill miễn phí của Phúc NT · BA Zone.** Không được bán lại (xem [LICENSE](LICENSE)). Nếu bạn phải trả tiền để có skill này, hãy [báo cho BA Zone](https://www.facebook.com/congdongbusinessanalyst.vietnam.bazone).
+> Bạn cần cài **đủ toàn bộ thư mục**, thiếu file thì skill chạy không tối ưu. Cần hỗ trợ, hãy [inbox page BA Zone](https://www.facebook.com/congdongbusinessanalyst.vietnam.bazone).
+>
+> *Free skill by Phúc NT · BA Zone. Resale is not allowed. Install the whole folder; for help, message the page.*
+
 [English](README.md) · **Tiếng Việt**
 
 Skill `bpmn-assistant` giúp BA vẽ sơ đồ quy trình BPMN 2.0 bằng cách mô tả nghiệp vụ bằng lời. Claude hỏi lại những chỗ còn mơ hồ, chốt pool và lane với bạn, cho xem trước sơ đồ, rồi mới xuất file.

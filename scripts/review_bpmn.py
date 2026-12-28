@@ -9,7 +9,7 @@ Hai lớp kiểm tra:
   1. Cấu trúc XML theo XSD của OMG (cần lxml và bộ XSD).
   2. Một tập luật mô hình hóa của BPMN 2.0 (không cần thư viện ngoài).
 
-(c) 2026 Phúc NT · BA Zone. MIT License.
+(c) 2026 Phúc NT · BA Zone. BA Zone Community License.
 """
 import argparse
 import hashlib
