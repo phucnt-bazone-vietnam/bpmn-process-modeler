@@ -78,8 +78,8 @@ Giải thích ngắn gọn sơ đồ, chỉ ra pool/lane/gateway, và **hỏi x�
 ### Bước 4 — Xuất file với tùy chọn (sau khi user xác nhận)
 Khi người dùng đồng ý với preview, hỏi các **tùy chọn xuất** (nếu họ chưa nói rõ):
 
-1. **Định dạng**: `.bpmn` (chuẩn, mở bằng Camunda Modeler / demo.bpmn.io) / `.drawio`
-   (mở thẳng draw.io) / `.svg` (ảnh xem nhanh). Có thể chọn nhiều.
+1. **Định dạng**: file `.bpmn` và trang kiểm tra HTML **luôn được giao**. Hỏi người
+   dùng có cần thêm `.drawio` (mở bằng draw.io) hoặc `.svg` (ảnh) không.
 2. **Chuẩn XML**: OMG chuẩn hay Camunda 8 (thêm namespace Zeebe, chưa gồm cấu hình để deploy).
    → Mặc định hỏi lúc xuất; nếu người dùng không quan tâm, chọn OMG.
 3. **Hướng sơ đồ**: ngang (mặc định) / dọc.
@@ -95,10 +95,14 @@ python3 scripts/build_bpmn.py <work>/spec.json <output>/<ten>.bpmn \
 Nếu người dùng chọn dịch ngôn ngữ, cập nhật các trường `name` trong spec trước
 khi sinh (dịch trong spec, không hard-code trong script).
 
-Luôn kiểm tra XML hợp lệ trước khi giao:
+**Bắt buộc:** kiểm tra file `.bpmn` theo chuẩn OMG và sinh trang xem cho người dùng:
 ```bash
-python3 -c "import xml.dom.minidom as m; m.parse('<file>'); print('OK')"
+python3 scripts/review_bpmn.py <output>/<ten>.bpmn <output>/<ten>.review.html --download-xsd
 ```
+Kiểm XSD cần `lxml` (hỏi người dùng trước khi cài) và mạng để tải bộ XSD lần đầu.
+Nếu dòng kết quả ghi `errors` lớn hơn 0 hoặc `xsd=invalid`, sửa spec rồi sinh lại.
+Nếu ghi `xsd=skipped`, nói rõ với người dùng là chưa kiểm XSD, không được khẳng định
+file đã đúng chuẩn OMG.
 Rồi giao file cho người dùng (dùng `present_files` nếu có). Nhắc họ mở `.bpmn` bằng
 https://demo.bpmn.io hoặc Camunda Modeler, và mở `.drawio` bằng draw.io.
 
@@ -112,6 +116,7 @@ https://demo.bpmn.io hoặc Camunda Modeler, và mở `.drawio` bằng draw.io.
 Chi tiết ở `references/modeling-guide.md`.
 
 ## Tài nguyên
+- `scripts/review_bpmn.py`: kiểm XSD và luật BPMN 2.0, sinh trang HTML xem sơ đồ.
 - `scripts/build_bpmn.py` — sinh BPMN 2.0 XML + DI (layout tự động), hỗ trợ
   `--flavor omg|camunda`, `--orientation`, `--format bpmn|drawio|svg`,
   `--no-message-flows`.

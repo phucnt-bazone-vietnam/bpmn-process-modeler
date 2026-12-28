@@ -11,12 +11,13 @@ Skill này giúp BA vẽ sơ đồ quy trình BPMN 2.0 bằng cách mô tả ngh
 | `.bpmn` | Camunda Modeler, [demo.bpmn.io](https://demo.bpmn.io) | cần file BPMN chuẩn để chỉnh tiếp |
 | `.drawio` | [draw.io](https://app.diagrams.net) | cần sửa hình rồi dán vào tài liệu |
 | `.svg` | trình duyệt | cần xem nhanh hoặc chèn ảnh |
+| `.review.html` | trình duyệt | cần xem sơ đồ và kết quả kiểm tra chuẩn OMG |
 
 Sơ đồ vẽ được theo hướng ngang hoặc dọc, có pool, lane, sequence flow, message flow và boundary event.
 
 ## Cài đặt
 
-Skill cần Python 3.8 trở lên và không cần thư viện ngoài.
+Skill cần Python 3.8 trở lên. Việc sinh sơ đồ không cần thư viện ngoài. Riêng bước kiểm XSD cần thêm `lxml` (`pip install lxml`).
 
 **Claude Code:**
 
@@ -41,6 +42,20 @@ python scripts/build_bpmn.py examples/duyet-don-hang.json don-hang.drawio --form
 
 Cấu trúc file JSON được mô tả trong [`references/spec-schema.md`](references/spec-schema.md).
 
+## Kiểm tra chuẩn OMG
+
+```bash
+python scripts/review_bpmn.py don-hang.bpmn don-hang.review.html --download-xsd
+```
+
+Mở file HTML bằng trình duyệt để xem sơ đồ và ba kết quả:
+
+1. File có đúng cấu trúc XSD của OMG BPMN 2.0 hay không. Lần đầu chạy, script tải bộ XSD từ gói thư viện BPMN của Camunda trên Maven Central.
+2. Sơ đồ có vi phạm luật mô hình thường gặp hay không, ví dụ message flow xuất phát từ start event hoặc task không có luồng đi ra. Bạn bấm vào một lỗi để tô đỏ phần tử đó.
+3. Trình đọc bpmn.io có mở được file hay không.
+
+Trang HTML cần mạng để tải thư viện hiển thị bpmn-js. Kết quả "Đạt" không phải chứng nhận của OMG, vì script chỉ kiểm một phần luật trong đặc tả.
+
 ## Giới hạn hiện tại
 
 - Script xếp các bước theo đúng thứ tự trong file JSON, mỗi bước một cột. Sơ đồ nhiều nhánh có thể bị rộng và bạn nên chỉnh lại trong Camunda Modeler hoặc draw.io.
@@ -55,6 +70,7 @@ Cấu trúc file JSON được mô tả trong [`references/spec-schema.md`](refe
 bpmn-assistant/
 ├── SKILL.md                  # quy trình làm việc của skill
 ├── scripts/build_bpmn.py     # sinh .bpmn / .drawio / .svg
+├── scripts/review_bpmn.py    # kiểm tra chuẩn OMG, sinh trang HTML
 ├── references/               # nguyên tắc mô hình hóa và cấu trúc JSON
 ├── examples/                 # file JSON mẫu
 └── dist/                     # gói .skill để upload
