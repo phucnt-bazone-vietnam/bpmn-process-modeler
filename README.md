@@ -4,7 +4,9 @@
 > Bạn cần cài **đủ toàn bộ thư mục**, thiếu file thì skill chạy không tối ưu. Cần hỗ trợ, hãy [inbox page BA Zone](https://www.facebook.com/congdongbusinessanalyst.vietnam.bazone).
 >
 > *Free skill by Phúc NT · BA Zone. Resale is not allowed. Install the whole folder; for help, message the page.*
-BPMN là một kỹ năng khá khó và khó chuyển skill hoàn thiện, mong các bạn sử dụng và góp ý lại mình để hoàn thiện.
+
+BPMN là kỹ năng khá khó, nên skill chưa thể hoàn thiện ngay. Mong các bạn dùng thử và góp ý để mình cải thiện.
+
 **English** · [Tiếng Việt](README.vi.md)
 
 An agent skill (`bpmn-assistant`) that turns a plain-language description of a business process into an OMG BPMN 2.0 diagram. It is designed to ask about anything unclear, agree on pools and lanes with you, show a preview, and only then export the files.
