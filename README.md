@@ -11,7 +11,9 @@ An agent skill (`bpmn-assistant`) that turns a plain-language description of a b
 
 > Created by **Phúc NT** · [BA Zone](https://bazone.vn), a community of Business Analysts and Product Owners in Vietnam.
 
-![A leave request process diagram next to its BPMN check results](docs/preview.png)
+![BPMN diagram of a recruitment process, from the offer letter to onboarding](docs/sample-recruitment.png)
+
+*Sample: the offer and onboarding part of a recruitment process with 6 lanes. The layout was refined by hand after drafting, so the first output of the skill will look simpler. [View the full diagram](docs/sample-recruitment-full.png).*
 
 ## Start here (3 minutes)
 
@@ -38,6 +40,10 @@ Please [open an issue](https://github.com/phucnt-bazone-vietnam/bpmn-process-mod
 | `.review.html` | a web browser | view the diagram and its check results |
 
 Diagrams can be horizontal or vertical, with pools, lanes, sequence flows, message flows and boundary events. Labels are placed clear of symbols, and connectors are routed around shapes.
+
+The `.review.html` page shows the diagram next to its check results:
+
+![A leave request process diagram next to its BPMN check results](docs/preview.png)
 
 ## Install
 
