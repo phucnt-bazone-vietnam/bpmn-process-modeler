@@ -5,7 +5,7 @@
 ![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B-3776AB)
 ![BPMN 2.0](https://img.shields.io/badge/BPMN-2.0-0B7285)
 ![Agent Skill](https://img.shields.io/badge/Agent-Skill-6741D9)
-[![License: BA Zone Community 1.0](https://img.shields.io/badge/License-BA_Zone_Community_1.0-C2410C)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-C2410C)](LICENSE)
 
 **Describe a business process in plain language and get a BPMN 2.0 diagram you can keep editing.**
 
@@ -181,9 +181,6 @@ When that happens, please [open an issue](https://github.com/phucnt-bazone-vietn
 
 ## License
 
-Released under the [BA Zone Community License 1.0](LICENSE). In short:
+Released under the [MIT License](LICENSE).
 
-- **You may** use it for free, including in paid work, modify it for yourself or your organization, and share it for free with the license, author credit and original link.
-- **Without written permission you may not** sell it, include it in a paid course, product or service, republish it as someone else's work or remove the author credit.
-
-The [LICENSE](LICENSE) file is the authoritative text. If you were charged for this skill, please [tell BA Zone](https://www.facebook.com/congdongbusinessanalyst.vietnam.bazone).
+You may use, copy, modify, share and sell it, including as part of paid products and services. Keep the copyright notice and the license text in all copies or substantial portions.

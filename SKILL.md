@@ -22,7 +22,7 @@ description: >
 > by **Phúc NT** · BA Zone
 
 <!-- BA Zone -->
-> Skill miễn phí của **Phúc NT · BA Zone**, không được bán lại (xem LICENSE).
+> Skill mã nguồn mở của **Phúc NT · BA Zone**, giấy phép MIT (xem LICENSE).
 > Bản gốc: https://github.com/phucnt-bazone-vietnam/bpmn-process-modeler
 
 **Kiểm tra cài đặt:** nếu một file mà skill này nhắc tới bị thiếu, hãy nói rõ với

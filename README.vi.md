@@ -5,7 +5,7 @@
 ![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B-3776AB)
 ![BPMN 2.0](https://img.shields.io/badge/BPMN-2.0-0B7285)
 ![Agent Skill](https://img.shields.io/badge/Agent-Skill-6741D9)
-[![Giấy phép: BA Zone Community 1.0](https://img.shields.io/badge/License-BA_Zone_Community_1.0-C2410C)](LICENSE)
+[![Giấy phép: MIT](https://img.shields.io/badge/License-MIT-C2410C)](LICENSE)
 
 **Bạn mô tả nghiệp vụ bằng lời và nhận lại sơ đồ BPMN 2.0 vẫn chỉnh sửa được.**
 
@@ -181,9 +181,6 @@ Gặp chỗ sai, bạn [mở một issue](https://github.com/phucnt-bazone-vietn
 
 ## Giấy phép
 
-Skill được phát hành theo [BA Zone Community License 1.0](LICENSE). Tóm tắt:
+Skill được phát hành theo [giấy phép MIT](LICENSE).
 
-- **Bạn được** dùng miễn phí, kể cả trong công việc có thu phí, sửa để dùng cho bản thân hoặc nội bộ tổ chức, và chia sẻ miễn phí nếu giữ nguyên giấy phép, tên tác giả và đường dẫn bản gốc.
-- **Nếu chưa có văn bản đồng ý của tác giả, bạn không được** bán, đưa vào khóa học, sản phẩm hoặc dịch vụ trả phí, phát hành như sản phẩm của người khác hoặc xóa tên tác giả.
-
-Nội dung đầy đủ trong file [LICENSE](LICENSE) là căn cứ chính thức. Nếu bạn phải trả tiền để có skill này, hãy [báo cho BA Zone](https://www.facebook.com/congdongbusinessanalyst.vietnam.bazone).
+Bạn được dùng, sao chép, sửa đổi, chia sẻ và bán skill, kể cả khi đưa vào sản phẩm hoặc dịch vụ có thu phí. Điều kiện là giữ nguyên thông báo bản quyền và nội dung giấy phép trong mọi bản sao hoặc phần đáng kể của skill.

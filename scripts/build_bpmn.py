@@ -11,7 +11,7 @@ Cách dùng:
 Script tự tính bố cục, người viết spec chỉ cần mô tả nghiệp vụ.
 Hợp đồng JSON nằm ở references/spec-schema.md.
 
-(c) 2026 Phúc NT · BA Zone. BA Zone Community License.
+(c) 2026 Phúc NT · BA Zone. MIT License.
 """
 import argparse
 import heapq
